@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TBK Prikbord</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3ecdf;--card:#fffdf7;--ink:#2b2a28;--mute:#6f6a60;--line:#e2d9c6;--acc:#c0392b;--acc2:#2f6f4f;--pin:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1d1a;--card:#2a2723;--ink:#f1ece2;--mute:#a79f90;--line:#3b362f;--acc:#e0705f;--acc2:#6cc29a;--pin:#e0705f}}
+:root[data-theme="dark"]{--bg:#1f1d1a;--card:#2a2723;--ink:#f1ece2;--mute:#a79f90;--line:#3b362f;--acc:#e0705f;--acc2:#6cc29a;--pin:#e0705f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+header{max-width:1100px;margin:0 auto;padding:28px 20px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:1.8rem;font-family:Georgia,serif}
+h1 small{display:block;font-size:.9rem;color:var(--mute);font-family:system-ui,sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.danger{color:var(--acc);border-color:var(--acc)}
+.bar{max-width:1100px;margin:0 auto;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input{flex:1;min-width:160px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 16px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .15s}
+.card:nth-child(odd){transform:rotate(-.6deg)}.card:nth-child(even){transform:rotate(.5deg)}
+.card:hover{transform:rotate(0) translateY(-3px)}
+.card:before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--pin);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.company{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.card h3{margin:4px 0 8px;font-size:1.1rem;font-family:Georgia,serif}
+.contact{font-size:.9rem;color:var(--mute)}
+.badge{display:inline-block;background:var(--acc2);color:#fff;font-size:.75rem;padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--mute)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:50px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.sheet{background:var(--card);border-radius:10px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:24px}
+.sheet h2{margin:0 0 4px;font-family:Georgia,serif}
+.desc{white-space:pre-wrap;margin:14px 0}
+label{display:block;font-size:.85rem;color:var(--mute);margin:12px 0 4px}
+.sheet input,.sheet textarea,.sheet select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.err{color:var(--acc);font-size:.85rem;min-height:1.2em}
+.logo{display:inline-block;background:var(--acc);color:#fff;padding:2px 12px;border-radius:8px;font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.04em;margin-right:4px}
+.chip{white-space:nowrap}
+#chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+input,select,textarea{font-size:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;display:none;z-index:30;max-width:90vw}
+@media(max-width:640px){header{padding:18px 14px 4px}h1{font-size:1.45rem}.hbtns{width:100%;display:flex;gap:8px}.hbtns button{flex:1}.bar{padding:6px 14px}main{padding:12px 14px 32px;grid-template-columns:1fr;gap:18px}.modal{align-items:flex-end;padding:0}.sheet{border-radius:16px 16px 0 0;max-height:92vh;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}.row button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="logo">TBK</span> Prikbord<small>Opdrachten voor stages, projecten en afstuderen</small></h1>
+  <div class="hbtns"><button id="addBtn" class="primary" hidden>+ Nieuwe opdracht</button> <button id="lockBtn">🔒 Bewerken</button></div>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="Zoek op bedrijf, titel, contact of tag…">
+</div>
+<div class="bar" id="chips"></div>
+<main id="grid"></main>
+
+<div class="modal" id="viewM"><div class="sheet" id="viewS"></div></div>
+<div class="modal" id="formM"><div class="sheet">
+  <h2 id="formT">Opdracht</h2>
+  <label>Titel</label><input id="fTitel">
+  <label>Bedrijfsnaam</label><input id="fBedrijf">
+  <label>Contactpersoon</label><input id="fContact" placeholder="Naam (en e-mail/telefoon)">
+  <label>Semester</label>
+  <select id="fSem"></select>
+  <label>Opdrachtomschrijving</label><textarea id="fDesc" rows="6"></textarea>
+  <label>Tags (komma gescheiden)</label><input id="fTags" placeholder="web, data, marketing">
+  <div class="err" id="fErr"></div>
+  <div class="row"><button id="fCancel">Annuleren</button><button id="fSave" class="primary">Opslaan</button></div>
+</div></div>
+<div class="modal" id="pwM"><div class="sheet" style="max-width:340px">
+  <h2>Wachtwoord</h2>
+  <label>Voer het wachtwoord in om te bewerken</label>
+  <input id="pw" type="password" autocomplete="off">
+  <div class="err" id="pwErr"></div>
+  <div class="row"><button id="pwCancel">Annuleren</button><button id="pwOk" class="primary">Ontgrendel</button></div>
+</div></div>
+
+<div id="toast"></div>
+<script>
+const SEMS=["Jaar 1","S3","S4","Stage","S7","Afstuderen"];
+const SB_URL="https://ffbhnqohdzdgunlxodla.supabase.co",SB_KEY="sb_publishable_TvbxmFlSYaEu12YnyhnS-Q_HekxXbwx";const SB=!!(SB_URL&&SB_KEY);
+const PASS="appel";
+let pass="",items=[],unlocked=false,filter="Alle",editId=null,col=null,saveMsg="";
+const $=id=>document.getElementById(id);
+
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  $("chips").innerHTML="";
+  ["Alle",...SEMS].forEach(s=>{
+    const b=document.createElement("button");b.className="chip"+(s===filter?" on":"");b.textContent=s;
+    b.onclick=()=>{filter=s;render()};$("chips").appendChild(b);
+  });
+  const list=items.filter(i=>(filter==="Alle"||i.semester===filter)&&
+    (!q||[i.titel,i.bedrijf,i.contact,...(i.tags||[])].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>SEMS.indexOf(a.semester)-SEMS.indexOf(b.semester)||(a.bedrijf||"").localeCompare(b.bedrijf||""));
+  const g=$("grid");g.innerHTML="";
+  if(!list.length){const e=document.createElement("div");e.className="empty";
+    e.textContent=items.length?"Geen opdrachten gevonden.":"Nog geen opdrachten op het prikbord. Ontgrendel met het wachtwoord om er een toe te voegen.";g.appendChild(e);return}
+  list.forEach(i=>{
+    const c=document.createElement("div");c.className="card";
+    const mk=(t,cls,txt)=>{const e=document.createElement(t);e.className=cls;e.textContent=txt;return e};
+    c.append(mk("span","badge",i.semester),mk("div","company",i.bedrijf),mk("h3","",i.titel),mk("div","contact","👤 "+i.contact));
+    if(i.tags&&i.tags.length){const t=document.createElement("div");t.className="tags";i.tags.forEach(x=>t.appendChild(mk("span","tag","#"+x)));c.appendChild(t)}
+    c.onclick=()=>openView(i);g.appendChild(c);
+  });
+}
+function openView(i){
+  const s=$("viewS");s.innerHTML="";
+  const mk=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;e.textContent=txt;return e};
+  s.append(mk("span","badge",i.semester),mk("div","company",i.bedrijf),mk("h2","",i.titel),mk("div","contact","Contactpersoon: "+i.contact),mk("div","desc",i.omschrijving||"Geen omschrijving."));
+  if(i.tags&&i.tags.length){const t=document.createElement("div");t.className="tags";i.tags.forEach(x=>t.appendChild(mk("span","tag","#"+x)));s.appendChild(t)}
+  const r=document.createElement("div");r.className="row";
+  if(unlocked){
+    const d=mk("button","danger","Verwijderen");d.onclick=()=>{if(d.dataset.sure){remove(i.id).then(()=>$("viewM").classList.remove("open"))}else{d.dataset.sure=1;d.textContent="Zeker weten? Klik nogmaals"}};
+    const e=mk("button","","Bewerken");e.onclick=()=>{$("viewM").classList.remove("open");openForm(i)};
+    r.append(d,e);
+  }
+  const x=mk("button","primary","Sluiten");x.onclick=()=>$("viewM").classList.remove("open");r.appendChild(x);
+  s.appendChild(r);$("viewM").classList.add("open");
+}
+function openForm(i){
+  editId=i?i.id:null;$("formT").textContent=i?"Opdracht bewerken":"Nieuwe opdracht";
+  $("fTitel").value=i?.titel||"";$("fBedrijf").value=i?.bedrijf||"";$("fContact").value=i?.contact||"";
+  $("fSem").value=i?.semester||SEMS[0];$("fDesc").value=i?.omschrijving||"";$("fTags").value=(i?.tags||[]).join(", ");
+  $("fErr").textContent="";$("formM").classList.add("open");
+}
+async function api(path,body){const r=await fetch(SB_URL+"/rest/v1/"+path,{method:body?"POST":"GET",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
+async function load(){try{items=await api("opdrachten?select=*&order=created_at.desc");render()}catch(e){flash("Laden mislukt: "+e.message)}}
+function flash(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(flash.t);flash.t=setTimeout(()=>t.style.display="none",4000)}
+async function save(){
+  const d={titel:$("fTitel").value.trim(),bedrijf:$("fBedrijf").value.trim(),contact:$("fContact").value.trim(),
+    semester:$("fSem").value,omschrijving:$("fDesc").value.trim(),
+    tags:$("fTags").value.split(",").map(t=>t.trim().replace(/^#/,"")).filter(Boolean)};
+  if(!d.titel||!d.bedrijf||!d.contact){$("fErr").textContent="Titel, bedrijf en contactpersoon zijn verplicht.";return}
+  try{
+    if(SB){await api("rpc/opdracht_opslaan",{p_password:pass,p_id:editId,p_titel:d.titel,p_bedrijf:d.bedrijf,p_contact:d.contact,p_semester:d.semester,p_omschrijving:d.omschrijving,p_tags:d.tags});await load()}
+    else if(col){await col.doc(editId||("o"+Date.now().toString(36))).set(d)}
+    else{if(editId)items=items.map(x=>x.id===editId?{...d,id:editId}:x);else items.push({...d,id:"o"+Date.now()});render()}
+    $("formM").classList.remove("open");
+  }catch(e){$("fErr").textContent="Opslaan mislukt: "+e.message}
+}
+async function remove(id){
+  try{if(SB){await api("rpc/opdracht_verwijderen",{p_password:pass,p_id:id});await load()}
+  else if(col)await col.doc(id).delete();else{items=items.filter(x=>x.id!==id);render()}}
+  catch(e){flash("Verwijderen mislukt: "+e.message)}
+}
+function setLock(on){unlocked=on;if(!on)pass="";$("addBtn").hidden=!on;$("lockBtn").textContent=on?"🔓 Klaar met bewerken":"🔒 Bewerken"}
+
+$("fSem").innerHTML=SEMS.map(s=>`<option>${s}</option>`).join("");
+$("q").oninput=render;
+$("addBtn").onclick=()=>openForm(null);
+$("fCancel").onclick=()=>$("formM").classList.remove("open");
+$("fSave").onclick=save;
+$("lockBtn").onclick=()=>{if(unlocked){setLock(false)}else{$("pw").value="";$("pwErr").textContent="";$("pwM").classList.add("open");$("pw").focus()}};
+$("pwCancel").onclick=()=>$("pwM").classList.remove("open");
+const tryPw=async()=>{const v=$("pw").value;let ok=false;
+  if(SB){try{ok=(await api("rpc/opdracht_wachtwoord_ok",{p_password:v}))===true}catch(e){$("pwErr").textContent="Kan Supabase niet bereiken.";return}}else ok=v===PASS;
+  if(ok){pass=v;$("pwM").classList.remove("open");setLock(true)}else $("pwErr").textContent="Onjuist wachtwoord."};
+$("pwOk").onclick=tryPw;$("pw").onkeydown=e=>{if(e.key==="Enter")tryPw()};
+["viewM","formM","pwM"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)$(id).classList.remove("open")}));
+
+render();
+if(SB){load();setInterval(load,20000)}
+else(async()=>{
+  try{
+    const db=await claude.use("db");
+    if(!db)return;
+    col=db.collection("opdrachten");
+    col.onSnapshot(s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{col=null});
+  }catch(e){col=null}
+})();
+</script>
+</body>
+</html>
