@@ -6,59 +6,123 @@
 <title>Tegel generator</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@700&display=swap" rel="stylesheet">
 <style>
-  :root{--page:#f2f4f7;--ink:#1a1a1a;--field:#fff;--line:#bbb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#16181c;--ink:#eceef1;--field:#23262b;--line:#444}}
-  :root[data-theme="dark"]{--page:#16181c;--ink:#eceef1;--field:#23262b;--line:#444}
-  body{margin:0;padding:20px;font-family:Arial,sans-serif;background:var(--page);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:14px}
-  canvas{width:min(100%,460px);height:auto;aspect-ratio:1;box-shadow:0 4px 18px rgba(0,0,0,.2)}
-  .row{display:flex;flex-wrap:wrap;gap:10px;width:min(100%,460px)}
-  input[type=text],select,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);flex:1 1 140px;box-sizing:border-box}
-  button{background:#0b50a8;color:#fff;border:0;font-weight:700;cursor:pointer}
-  label.col{display:flex;flex-direction:column;gap:4px;font-size:13px;flex:1 1 100px}
-  input[type=color]{width:100%;height:44px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--field);box-sizing:border-box}
-  .lbl{font-size:13px;width:min(100%,460px);margin-bottom:-6px;font-weight:700}
+  :root{--page:#eef1f5;--card:#fff;--ink:#1a1d21;--mute:#5f6773;--field:#f6f8fa;--line:#d5dae1;--brand:#0b50a8;--brand-ink:#fff;--ok:#1b7f4d;--err:#b3261e;
+    box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#111316;--card:#1b1e23;--ink:#eceef1;--mute:#9aa3af;--field:#252930;--line:#383d46;--brand:#4b8fe8;--brand-ink:#0b1220;--ok:#5dd39e;--err:#ff8a80}}
+  :root[data-theme="dark"]{--page:#111316;--card:#1b1e23;--ink:#eceef1;--mute:#9aa3af;--field:#252930;--line:#383d46;--brand:#4b8fe8;--brand-ink:#0b1220;--ok:#5dd39e;--err:#ff8a80}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--page);color:var(--ink);line-height:1.4}
+  .app{max-width:1000px;margin:0 auto;display:grid;gap:16px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+  .preview{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+  .controls{display:grid;gap:12px;align-content:start}
+  .card{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.08);display:grid;gap:10px}
+  .card h2{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  label.col{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+  input[type=color]{width:100%;height:42px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+  input[type=range]{width:100%;accent-color:var(--brand)}
+  .check{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+  .check input{width:20px;height:20px;accent-color:var(--brand)}
+  button{font:inherit;font-size:16px;font-weight:600;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+  button.primary{background:var(--brand);color:var(--brand-ink);border:0;flex:1 1 160px}
+  button.small{font-size:14px;padding:8px 12px}
+  .sub{display:grid;gap:10px;padding:10px 12px;border-radius:10px;background:var(--field)}
+  .sub[hidden],[hidden]{display:none!important}
+  .hint{font-size:13px;color:var(--mute)}
+  #msg{font-size:13px;min-height:1.2em}
+  #msg.err{color:var(--err)}#msg.ok{color:var(--ok)}
+  .drop{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);cursor:pointer;text-align:center;font-size:15px}
+  .drop.over{border-color:var(--brand);color:var(--brand)}
+  @media (min-width:860px){
+    body{padding:24px}
+    .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+    header{grid-column:1/-1}
+    .preview{position:sticky;top:24px}
+  }
 </style>
 </head>
 <body>
-<canvas id="c" width="1000" height="1000"></canvas>
+<div class="app">
+<header><h1>Tegel generator</h1><p>Kies een figuur, pas tekst en kleuren aan of gebruik je eigen afbeelding.</p></header>
 
-<div class="lbl">Figuur</div>
-<div class="row"><select id="tpl"></select></div>
+<div class="preview"><canvas id="c" width="1000" height="1000"></canvas></div>
 
-<div class="lbl">Tekst (laat een regel leeg om hem weg te laten)</div>
-<div class="row">
-  <input type="text" id="l1">
-  <input type="text" id="l2">
-  <input type="text" id="l3">
+<div class="controls">
+  <section class="card">
+    <h2>Figuur</h2>
+    <select id="tpl" aria-label="Figuur"></select>
+  </section>
+
+  <section class="card" id="imgCard" hidden>
+    <h2>Eigen afbeelding</h2>
+    <label class="drop" id="drop" for="file">Afbeelding kiezen of hierheen slepen</label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="row" id="imgInfo" hidden>
+      <span class="hint" id="imgName" style="flex:1 1 120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <button class="small" id="imgDel">Verwijderen</button>
+    </div>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Tekst</h2>
+    <div class="hint">Laat een regel leeg om hem weg te laten.</div>
+    <input type="text" id="l1" aria-label="Regel 1">
+    <input type="text" id="l2" aria-label="Regel 2">
+    <input type="text" id="l3" aria-label="Regel 3">
+    <div class="sub" id="barBox" hidden>
+      <label class="check"><input type="checkbox" id="tbon"> Balk achter de tekst</label>
+      <div id="barOpts" hidden style="display:grid;gap:10px">
+        <div class="grid2">
+          <label class="col">Vorm<select id="tbstyle"><option value="full">Brede balk</option><option value="box">Compact blok</option></select></label>
+          <label class="col">Balkkleur<input type="color" id="tbc" value="#000000"></label>
+        </div>
+        <label class="col">Doorzichtigheid: <span id="tboV">60%</span><input type="range" id="tbo" min="10" max="100" value="60"></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Banner bovenaan</h2>
+    <label class="check"><input type="checkbox" id="bon"> Banner tonen</label>
+    <input type="text" id="btx" value="Semester 1" placeholder="Bijv. Semester 1" aria-label="Bannertekst">
+    <div class="grid2">
+      <label class="col">Bannerkleur<input type="color" id="bbg" value="#ffffff"></label>
+      <label class="col">Bannertekst<input type="color" id="bfg" value="#0764b1"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Kleuren</h2>
+    <div class="grid3">
+      <label class="col">Achtergrond<input type="color" id="cbg"></label>
+      <label class="col">Figuur<input type="color" id="cac"></label>
+      <label class="col">Tekst<input type="color" id="ctx"></label>
+    </div>
+    <button id="reset" class="small" style="justify-self:start">Standaardkleuren</button>
+  </section>
+
+  <section class="card">
+    <h2>Exporteren</h2>
+    <div class="row">
+      <select id="size" style="flex:1 1 140px;width:auto" aria-label="Formaat">
+        <option value="1000">1000 × 1000 px</option>
+        <option value="2000">2000 × 2000 px</option>
+        <option value="3000" selected>3000 × 3000 px</option>
+        <option value="4000">4000 × 4000 px</option>
+      </select>
+      <button id="dl" class="primary">Download PNG</button>
+    </div>
+  </section>
 </div>
-
-<div class="lbl">Banner bovenaan (optioneel)</div>
-<div class="row">
-  <label style="display:flex;align-items:center;gap:8px;font-size:16px;flex:1 1 100%"><input type="checkbox" id="bon" style="width:22px;height:22px"> Banner tonen</label>
-  <input type="text" id="btx" value="Semester 1" placeholder="Bijv. Semester 1">
-</div>
-<div class="row">
-  <label class="col">Bannerkleur<input type="color" id="bbg" value="#ffffff"></label>
-  <label class="col">Bannertekst<input type="color" id="bfg" value="#0764b1"></label>
-</div>
-
-<div class="lbl">Kleuren</div>
-<div class="row">
-  <label class="col">Achtergrond<input type="color" id="cbg"></label>
-  <label class="col">Figuur<input type="color" id="cac"></label>
-  <label class="col">Tekst<input type="color" id="ctx"></label>
-</div>
-<div class="row"><button id="reset" style="background:#555">Standaardkleuren</button></div>
-
-<div class="lbl">Exporteren</div>
-<div class="row">
-  <select id="size">
-    <option value="1000">1000 × 1000 px</option>
-    <option value="2000">2000 × 2000 px</option>
-    <option value="3000" selected>3000 × 3000 px</option>
-    <option value="4000">4000 × 4000 px</option>
-  </select>
-  <button id="dl">Download PNG</button>
 </div>
 
 <script>
@@ -71,10 +135,17 @@ const RECTS=[
   [165,65,186,112],[141,87,186,112],[99,87,120,112]
 ];
 
-// Voeg hier een nieuw figuur toe: kleuren, standaardtekst, lettertype en een draw-functie.
+function drawCover(g,im,x,y,w,h){
+  const r=Math.max(w/im.width,h/im.height),iw=im.width*r,ih=im.height*r;
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  g.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore();
+}
+
+// Nieuw figuur toevoegen: kleuren, standaardtekst, lettertype en een draw-functie.
+// full:true = eigen afbeelding vult de hele tegel; anders tekent het figuur zelf de afbeelding.
 const TEMPLATES={
   blokken:{
-    name:'Blokpatroon', bg:'#0764b1', accent:'#5dbe91', text:'#ffffff',
+    name:'Blokpatroon', bg:'#0764b1', accent:'#5dbe91', text:'#ffffff', full:true,
     lines:['Technische','Bedrijfskunde',''],
     font:'Montserrat', size:0.125, baseline:'middle', center:0.5075, gap:0.155,
     draw(g,S,c){
@@ -90,15 +161,24 @@ const TEMPLATES={
     draw(g,S,c){
       g.save(); g.scale(S/3000,S/3000);
       g.fillStyle=c.accent; g.fill(new Path2D(WAVE),'evenodd');
-      g.fillStyle=c.bg; g.fillRect(300,300,2400,2400);   // binnenvlak
+      if(c.img) drawCover(g,c.img,300,300,2400,2400);   // eigen afbeelding in het binnenvlak
+      else{g.fillStyle=c.bg; g.fillRect(300,300,2400,2400);}
       g.restore();
     }
+  },
+  foto:{
+    name:'Eigen afbeelding', bg:'#222222', accent:'#ffffff', text:'#ffffff', full:true,
+    lines:['Titel','',''],
+    font:'Montserrat', size:0.125, baseline:'middle', center:0.5, gap:0.155,
+    draw(){}
   }
 };
 
 const $=id=>document.getElementById(id);
 const tplSel=$('tpl');
 Object.entries(TEMPLATES).forEach(([k,t])=>tplSel.add(new Option(t.name,k)));
+
+let img=null,imgUrl=null;
 
 function applyDefaults(colors=true,texts=true){
   const t=TEMPLATES[tplSel.value];
@@ -108,17 +188,38 @@ function applyDefaults(colors=true,texts=true){
 
 function draw(cv,S){
   const t=TEMPLATES[tplSel.value];
-  const c={bg:$('cbg').value,accent:$('cac').value,text:$('ctx').value};
+  const useImg=tplSel.value==='foto'?img:null;
+  const c={bg:$('cbg').value,accent:$('cac').value,text:$('ctx').value,img:useImg};
   cv.width=cv.height=S;
   const g=cv.getContext('2d');
   g.fillStyle=c.bg; g.fillRect(0,0,S,S);
+  if(useImg&&t.full) drawCover(g,useImg,0,0,S,S);
   t.draw(g,S,c);
-  const lines=['l1','l2','l3'].map(i=>$(i).value.trim()).filter(Boolean);
-  g.fillStyle=c.text; g.textAlign='center'; g.textBaseline=t.baseline;
-  g.font=`700 ${S*t.size}px "${t.font}", "Helvetica Neue", Arial, sans-serif`;
-  lines.forEach((s,i)=>g.fillText(s,S/2,S*(t.center+(i-(lines.length-1)/2)*t.gap)));
 
-  // Optionele banner bovenaan
+  const lines=['l1','l2','l3'].map(i=>$(i).value.trim()).filter(Boolean);
+  const font=`700 ${S*t.size}px "${t.font}", "Helvetica Neue", Arial, sans-serif`;
+  g.textAlign='center'; g.textBaseline=t.baseline; g.font=font;
+  const ys=lines.map((_,i)=>S*(t.center+(i-(lines.length-1)/2)*t.gap));
+
+  // Optionele balk achter de tekst (alleen met eigen afbeelding)
+  if(useImg&&$('tbon').checked&&lines.length){
+    const sz=S*t.size, mid=t.baseline==='middle';
+    const top=ys[0]-(mid?sz*.55:sz*.78), bot=ys[ys.length-1]+(mid?sz*.55:sz*.25), pad=S*0.025;
+    g.save(); g.globalAlpha=$('tbo').value/100; g.fillStyle=$('tbc').value;
+    if($('tbstyle').value==='full') g.fillRect(0,top-pad,S,bot-top+2*pad);
+    else{
+      const w=Math.min(S,Math.max(...lines.map(s=>g.measureText(s).width))+S*0.08);
+      g.beginPath();
+      if(g.roundRect) g.roundRect((S-w)/2,top-pad,w,bot-top+2*pad,S*0.02); else g.rect((S-w)/2,top-pad,w,bot-top+2*pad);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  g.fillStyle=c.text; g.textAlign='center'; g.textBaseline=t.baseline; g.font=font;
+  lines.forEach((s,i)=>g.fillText(s,S/2,ys[i]));
+
+  // Optionele banner bovenaan (ook met eigen afbeelding)
   const bt=$('btx').value.trim();
   if($('bon').checked&&bt){
     const h=S*0.1;
@@ -133,11 +234,40 @@ const cv=$('c');
 const render=()=>draw(cv,1000);
 const fontsReady=()=>Promise.all([document.fonts.load('700 100px Montserrat'),document.fonts.load('700 100px "Open Sans"')]).catch(()=>{});
 
-applyDefaults();
+function say(t,cls){const m=$('msg');m.textContent=t||'';m.className=cls||'';}
+function syncUI(){
+  const foto=tplSel.value==='foto';
+  $('imgCard').hidden=!foto; $('imgInfo').hidden=!img; $('barBox').hidden=!(foto&&img);
+  $('barOpts').hidden=!$('tbon').checked;
+  $('drop').textContent=img?'Andere afbeelding kiezen':'Afbeelding kiezen of hierheen slepen';
+  $('tboV').textContent=$('tbo').value+'%';
+}
+function loadFile(f){
+  if(!f)return;
+  if(!f.type.startsWith('image/')){say('Dit is geen afbeelding.','err');return;}
+  const url=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{
+    if(imgUrl)URL.revokeObjectURL(imgUrl);
+    imgUrl=url; img=im; $('imgName').textContent=f.name;
+    if(!$('tbon').dataset.touched){$('tbon').checked=true;}
+    say('Afbeelding geladen ('+im.width+' × '+im.height+' px).','ok'); syncUI(); render();
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);say('Deze afbeelding kan niet worden geopend.','err');};
+  im.src=url;
+}
+
+$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value='';};
+$('imgDel').onclick=()=>{img=null;if(imgUrl)URL.revokeObjectURL(imgUrl);imgUrl=null;say('');syncUI();render();};
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+$('tbon').addEventListener('change',e=>{e.target.dataset.touched=1;});
+
+applyDefaults(); syncUI(); render();
 fontsReady().then(render);
-render();
-tplSel.onchange=()=>{applyDefaults();render();};
-['l1','l2','l3','cbg','cac','ctx','bon','btx','bbg','bfg'].forEach(i=>$(i).addEventListener('input',render));
+tplSel.onchange=()=>{applyDefaults();syncUI();render();};
+['l1','l2','l3','cbg','cac','ctx','bon','btx','bbg','bfg','tbon','tbstyle','tbc','tbo'].forEach(i=>$(i).addEventListener('input',()=>{syncUI();render();}));
 $('reset').onclick=()=>{applyDefaults(true,false);render();};
 
 let downloads=null;
@@ -151,17 +281,17 @@ $('dl').onclick=async()=>{
   const big=document.createElement('canvas');
   draw(big,S);
   big.toBlob(async b=>{
-    if(!b)return;
+    if(!b){say('Exporteren is niet gelukt (probeer een kleiner formaat).','err');return;}
     const name=tplSel.value+'-'+S+'px.png';
-    if(!downloads){   // buiten claude.ai (bijv. GitHub Pages): gewone browserdownload
+    if(!downloads){   // buiten claude.ai: gewone browserdownload
       const a=document.createElement('a');
       a.href=URL.createObjectURL(b);a.download=name;
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href),2000);
       return;
     }
-    try{await downloads.save({filename:name,data:b});}
-    catch(e){if(!e||e.code!=='declined')alert('Opslaan is niet gelukt'+(e&&e.code?' ('+e.code+')':'')+'.');}
+    try{await downloads.save({filename:name,data:b});say('Opgeslagen als '+name+'.','ok');}
+    catch(e){if(!e||e.code!=='declined')say('Opslaan is niet gelukt'+(e&&e.code?' ('+e.code+')':'')+'.','err');}
   },'image/png');
 };
 </script>
